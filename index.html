@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What to Wear Today · Outfit Suggestor</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+  :root{
+    --bg1:#eef3ec; --bg2:#f6f1e8; --card:#ffffff; --ink:#1f2a24; --sub:#6b7770;
+    --green:#2f7a55; --green-d:#1f5c3e; --green-soft:#e7f3ec; --line:#e7e9e1;
+    --warn:#fff3e2; --warn-line:#e8912d; --rose:#b8445a; --rose-soft:#fdeef0;
+    --shadow:0 10px 30px rgba(31,92,62,.10);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif;
+    background:linear-gradient(160deg,var(--bg1) 0%,var(--bg2) 100%);
+    color:var(--ink);min-height:100vh;padding:32px 16px 64px;
+  }
+  .wrap{max-width:720px;margin:0 auto}
+  .hero{text-align:center;margin-bottom:26px}
+  .hero .badge{
+    display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);
+    border-radius:999px;padding:6px 14px;font-size:13px;color:var(--green);font-weight:600;box-shadow:var(--shadow);
+  }
+  .hero h1{font-size:30px;font-weight:800;margin:14px 0 8px;letter-spacing:-.02em}
+  .hero p{color:var(--sub);font-size:15px;line-height:1.7;max-width:480px;margin:0 auto}
+  .card{
+    background:var(--card);border-radius:22px;padding:26px;box-shadow:var(--shadow);
+    margin-bottom:20px;border:1px solid rgba(255,255,255,.6);
+  }
+  .group-label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--sub);margin:22px 0 10px}
+  .group-label:first-child{margin-top:0}
+  label{display:block;font-weight:600;font-size:14px;margin:0 0 6px}
+  select,input{
+    width:100%;padding:13px 15px;border:1px solid var(--line);border-radius:14px;font-size:16px;
+    background:#fbfcf9;color:var(--ink);font-family:inherit;transition:border-color .15s,box-shadow .15s;
+  }
+  select:focus,input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px var(--green-soft)}
+  .row{display:flex;gap:14px;flex-wrap:wrap}
+  .row>div{flex:1;min-width:150px}
+  .hint{font-size:12px;color:var(--sub);margin-top:5px}
+  .cta{
+    margin-top:26px;width:100%;padding:16px;border:none;border-radius:16px;cursor:pointer;
+    background:linear-gradient(135deg,var(--green) 0%,var(--green-d) 100%);color:#fff;
+    font-size:17px;font-weight:700;font-family:inherit;letter-spacing:.01em;
+    box-shadow:0 8px 20px rgba(31,92,62,.28);transition:transform .12s,box-shadow .12s;
+  }
+  .cta:hover{transform:translateY(-1px)}
+  .cta:active{transform:translateY(1px)}
+  .result{display:none;animation:fade .3s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .result h2{font-size:22px;font-weight:800;margin-bottom:4px}
+  .result .sub{color:var(--sub);font-size:14px}
+  .outfit{
+    border:1px solid var(--line);border-radius:18px;padding:20px;margin-top:16px;background:#fff;
+    position:relative;overflow:hidden;
+  }
+  .outfit::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--green)}
+  .outfit h3{font-size:16px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+  .outfit .score{background:var(--green-soft);color:var(--green);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
+  .tags{display:flex;flex-wrap:wrap;gap:6px}
+  .tag{display:inline-block;background:var(--green-soft);color:var(--green);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
+  .tag.acc{background:var(--rose-soft);color:var(--rose)}
+  .tag.rain{background:#e8f1fb;color:#2b6aa8}
+  .outfit .meta{color:var(--sub);font-size:13px;margin-top:12px;line-height:1.6}
+  .warn{background:var(--warn);border-left:4px solid var(--warn-line);padding:14px 16px;border-radius:14px;margin-top:16px;font-size:14px;line-height:1.7}
+  .note{font-size:13px;color:var(--sub);margin-top:14px;line-height:1.7}
+  .empty{color:var(--sub);font-size:15px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <span class="badge">🌤️ Daily outfit picker</span>
+    <h1>What should you wear today?</h1>
+    <p>Pick your gender, enter the feels-like temperature and weather, then adjust for your cold tolerance and plans. You'll get a few practical outfit ideas.</p>
+  </div>
+
+  <div class="card">
+    <div class="group-label">Basics</div>
+    <div class="row">
+      <div>
+        <label for="gender">Gender</label>
+        <select id="gender">
+          <option value="female">Female</option>
+          <option value="male">Male</option>
+          <option value="any">Unisex</option>
+        </select>
+      </div>
+      <div>
+        <label for="temp">Feels-like temp (°C)</label>
+        <input id="temp" type="number" value="10" step="1" min="-20" max="40">
+        <div class="hint">Use a lower value if it feels colder than the reading.</div>
+      </div>
+    </div>
+
+    <div class="group-label">Conditions</div>
+    <label for="weather">Weather</label>
+    <select id="weather">
+      <option value="sunny">Sunny</option>
+      <option value="cloudy" selected>Cloudy</option>
+      <option value="rain">Rainy</option>
+      <option value="snow">Snowy</option>
+      <option value="wind">Windy</option>
+    </select>
+
+    <div class="group-label">Your habits</div>
+    <div class="row">
+      <div>
+        <label for="cold">Cold tolerance</label>
+        <select id="cold">
+          <option value="normal" selected>Average</option>
+          <option value="sensitive">Sensitive to cold</option>
+          <option value="hot">Not sensitive</option>
+        </select>
+      </div>
+      <div>
+        <label for="activity">Activity level</label>
+        <select id="activity">
+          <option value="walk" selected>Walking / commute</option>
+          <option value="sit">Mostly sitting</option>
+          <option value="sport">Exercising / rushing</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label for="scene">Setting</label>
+        <select id="scene">
+          <option value="outdoor" selected>Mostly outdoors</option>
+          <option value="indoor">Mostly indoors</option>
+          <option value="mixed">In and out</option>
+        </select>
+      </div>
+      <div>
+        <label for="style">Style</label>
+        <select id="style">
+          <option value="casual" selected>Casual</option>
+          <option value="nice">Dressy</option>
+          <option value="formal">Formal</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="cta" onclick="recommend()">Get my outfits →</button>
+  </div>
+
+  <div class="card result" id="result">
+    <h2>Recommended outfits</h2>
+    <p class="sub">Matches the nearest warmth level to your target comfort.</p>
+    <div id="outfits"></div>
+    <div class="warn" id="warn"></div>
+    <p class="note">Note: warmth values are rough estimates, not a hard standard. Rainy days favor water-resistant outerwear; wind pulls heat away; indoor sitting calls for one extra layer; exercise calls for one fewer.</p>
+  </div>
+
+</div>
+
+<script>
+// warmth = estimated insulation added (°C); waterproof = water-resistant; fleece = lined
+const clothes = [
+  // ===== Female · Tops =====
+  {name:"Tank / tee", gender:["female","any"], part:"top", warmth:1, waterproof:false, fleece:false, style:["casual","nice"]},
+  {name:"Light sweatshirt", gender:["female","any"], part:"top", warmth:3, waterproof:false, fleece:false, style:["casual"]},
+  {name:"Long-sleeve shirt", gender:["female","any"], part:"top", warmth:2, waterproof:false, fleece:false, style:["nice","formal"]},
+  {name:"Thick knit sweater", gender:["female","any"], part:"top", warmth:5, waterproof:false, fleece:false, style:["casual","nice"]},
+  {name:"Fleece-lined sweatshirt", gender:["female","any"], part:"top", warmth:5, waterproof:false, fleece:true, style:["casual"]},
+  {name:"Fine knit top", gender:["female"], part:"top", warmth:4, waterproof:false, fleece:false, style:["nice","formal"]},
+  // ===== Female · Outer =====
+  {name:"Light cardigan", gender:["female"], part:"outer", warmth:2, waterproof:false, fleece:false, style:["nice"]},
+  {name:"Light jacket / blazer", gender:["female","any"], part:"outer", warmth:3, waterproof:false, fleece:false, style:["casual"]},
+  {name:"Waterproof trench", gender:["female","any"], part:"outer", warmth:4, waterproof:true, fleece:false, style:["casual","nice"]},
+  {name:"Blazer", gender:["female","any"], part:"outer", warmth:3, waterproof:false, fleece:false, style:["formal","nice"]},
+  {name:"Wool coat", gender:["female","any"], part:"outer", warmth:8, waterproof:false, fleece:false, style:["nice","formal"]},
+  {name:"Puffer jacket", gender:["female","any"], part:"outer", warmth:8, waterproof:false, fleece:false, style:["casual"]},
+  {name:"Down jacket", gender:["female","any"], part:"outer", warmth:10, waterproof:true, fleece:false, style:["casual"]},
+  // ===== Female · Bottoms =====
+  {name:"Short skirt", gender:["female"], part:"bottom", warmth:1, waterproof:false, fleece:false, style:["nice"]},
+  {name:"Jeans", gender:["female","male","any"], part:"bottom", warmth:2, waterproof:false, fleece:false, style:["casual"]},
+  {name:"Trousers / chinos", gender:["female","male","any"], part:"bottom", warmth:2, waterproof:false, fleece:false, style:["formal","nice"]},
+  {name:"Midi skirt", gender:["female"], part:"bottom", warmth:2, waterproof:false, fleece:false, style:["nice"]},
+  {name:"Fleece-lined pants", gender:["female","male","any"], part:"bottom", warmth:4, waterproof:false, fleece:true, style:["casual"]},
+  {name:"Warm tights", gender:["female"], part:"bottom", warmth:3, waterproof:false, fleece:true, style:["casual","nice"]},
+  // ===== Male · Tops =====
+  {name:"T-shirt", gender:["male","any"], part:"top", warmth:1, waterproof:false, fleece:false, style:["casual"]},
+  {name:"Light sweatshirt", gender:["male","any"], part:"top", warmth:3, waterproof:false, fleece:false, style:["casual"]},
+  {name:"Long-sleeve shirt", gender:["male","any"], part:"top", warmth:2, waterproof:false, fleece:false, style:["formal","casual"]},
+  {name:"Fleece-lined sweatshirt", gender:["male","any"], part:"top", warmth:5, waterproof:false, fleece:true, style:["casual"]},
+  {name:"Thick knit sweater", gender:["male","any"], part:"top", warmth:5, waterproof:false, fleece:false, style:["casual"]},
+  // ===== Male · Outer =====
+  {name:"Light jacket", gender:["male","any"], part:"outer", warmth:3, waterproof:false, fleece:false, style:["casual"]},
+  {name:"Waterproof shell", gender:["male","any"], part:"outer", warmth:5, waterproof:true, fleece:false, style:["casual"]},
+  {name:"Blazer", gender:["male","any"], part:"outer", warmth:3, waterproof:false, fleece:false, style:["formal"]},
+  {name:"Warm cotton jacket", gender:["male","any"], part:"outer", warmth:8, waterproof:false, fleece:false, style:["casual"]},
+  {name:"Down jacket", gender:["male","any"], part:"outer", warmth:10, waterproof:true, fleece:false, style:["casual"]},
+  // ===== Male · Bottoms =====
+  {name:"Jeans", gender:["male","any"], part:"bottom", warmth:2, waterproof:false, fleece:false, style:["casual"]},
+  {name:"Chinos / casual pants", gender:["male","any"], part:"bottom", warmth:2, waterproof:false, fleece:false, style:["casual","formal"]},
+  {name:"Fleece-lined pants", gender:["male","any"], part:"bottom", warmth:4, waterproof:false, fleece:true, style:["casual"]},
+  // ===== Accessories =====
+  {name:"Scarf", gender:["female","male","any"], part:"acc", warmth:2, waterproof:false, fleece:false, style:["casual","nice"]},
+  {name:"Gloves", gender:["female","male","any"], part:"acc", warmth:2, waterproof:false, fleece:false, style:["casual"]},
+  {name:"Beanie", gender:["female","male","any"], part:"acc", warmth:2, waterproof:false, fleece:false, style:["casual"]},
+  {name:"Base layer", gender:["female","male","any"], part:"acc", warmth:1, waterproof:false, fleece:false, style:["casual","nice","formal"]},
+];
+
+function weatherPenalty(w){
+  if(w==="rain") return 2;
+  if(w==="snow") return 3;
+  if(w==="wind") return 3;
+  return 0;
+}
+
+function targetComfort(temp, cold, activity, scene){
+  let target = 19;
+  if(cold==="sensitive") target += 2;
+  if(cold==="hot") target -= 1;
+  if(activity==="sit") target += 1;
+  if(activity==="sport") target -= 2;
+  if(scene==="indoor") target -= 1;
+  if(scene==="outdoor") target += 1;
+  return target;
+}
+
+function recommend(){
+  const gender = document.getElementById("gender").value;
+  const temp = parseFloat(document.getElementById("temp").value);
+  const weather = document.getElementById("weather").value;
+  const cold = document.getElementById("cold").value;
+  const activity = document.getElementById("activity").value;
+  const scene = document.getElementById("scene").value;
+  const style = document.getElementById("style").value;
+
+  const effectiveTemp = temp - weatherPenalty(weather);
+  const target = targetComfort(temp, cold, activity, scene);
+
+  const pool = clothes.filter(c =>
+    (c.gender.includes(gender) || c.gender.includes("any")) &&
+    c.style.includes(style)
+  );
+
+  const tops = pool.filter(c=>c.part==="top");
+  const outers = pool.filter(c=>c.part==="outer");
+  const bottoms = pool.filter(c=>c.part==="bottom");
+  const accs = pool.filter(c=>c.part==="acc");
+
+  const results = [];
+
+  for(const t of tops){
+    for(const o of outers){
+      for(const b of bottoms){
+        if(weather==="rain" && !o.waterproof) continue;
+        if(weather==="snow" && o.warmth < 6) continue;
+
+        const base = t.warmth + o.warmth + b.warmth;
+        let need = target - base;
+
+        let chosenAcc = [];
+        let accWarm = 0;
+        if(need > 0){
+          const sorted = [...accs].sort((a,b)=>b.warmth-a.warmth);
+          for(const a of sorted){
+            if(accWarm >= need) break;
+            chosenAcc.push(a);
+            accWarm += a.warmth;
+          }
+        }
+
+        const total = base + accWarm;
+        const diff = Math.abs(total - target);
+        results.push({
+          items:[t,o,b,...chosenAcc],
+          total, diff,
+          notes: buildNotes(t,o,b,chosenAcc,weather)
+        });
+      }
+    }
+  }
+
+  results.sort((a,b)=>a.diff-b.diff);
+
+  const unique=[]; const seen=new Set();
+  for(const r of results){
+    const key=r.items.map(i=>i.name).join("|");
+    if(!seen.has(key)){ seen.add(key); unique.push(r); }
+    if(unique.length>=3) break;
+  }
+
+  const box=document.getElementById("outfits");
+  box.innerHTML="";
+
+  if(unique.length===0){
+    box.innerHTML='<p class="empty">No match in this gender / style combo yet. Try another style, or add a warmer outer layer manually.</p>';
+  } else {
+    unique.forEach((r,idx)=>{
+      const div=document.createElement("div");
+      div.className="outfit";
+      const tags=r.items.map(i=>{
+        let cls=i.part==="acc"?"tag acc":"tag";
+        if(weather==="rain" && i.waterproof) cls="tag rain";
+        const label=i.name+(i.fleece?" · lined":"");
+        return `<span class="${cls}">${label}</span>`;
+      }).join("");
+      div.innerHTML=`
+        <h3>Option ${idx+1} <span class="score">warmth ${r.total} · target ${target}</span></h3>
+        <div class="tags">${tags}</div>
+        <div class="meta">${r.notes}</div>
+      `;
+      box.appendChild(div);
+    });
+  }
+
+  let warnText=`After the weather adjustment, it feels about ${effectiveTemp}°C, with a comfort target around ${target}°C.`;
+  if(weather==="rain") warnText+=" Water-resistant outerwear was prioritized; keep shoes dry too.";
+  if(weather==="wind") warnText+=" Wind strips away heat, so seal the collar and cuffs.";
+  if(weather==="snow") warnText+=" A heavy outer layer was prioritized; bring a hat and gloves.";
+  if(cold==="sensitive") warnText+=" A little extra warmth was left in, matching your cold sensitivity.";
+  document.getElementById("warn").textContent=warnText;
+
+  document.getElementById("result").style.display="block";
+}
+
+function buildNotes(t,o,b,accs,weather){
+  const notes=[];
+  if(o.fleece) notes.push("lined outer layer");
+  if(b.fleece) notes.push("lined bottoms");
+  if(weather==="rain" && o.waterproof) notes.push("water-resistant jacket");
+  if(accs.some(a=>a.name==="Scarf")) notes.push("scarf for the neck");
+  if(accs.some(a=>a.name==="Gloves")) notes.push("gloves against wind and chill");
+  return notes.length? notes.join(" · ") : "Everyday commute reference";
+}
+</script>
+</body>
+</html>
